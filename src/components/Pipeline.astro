@@ -1,0 +1,70 @@
+---
+import PixelIcon from "./PixelIcon.astro";
+import SectionTitle from "./SectionTitle.astro";
+import { pipeline } from "../data/site";
+import { useTranslations } from "../i18n";
+import DeployFlow from "./DeployFlow.astro";
+
+const t = useTranslations(Astro.currentLocale).pipeline;
+---
+
+<section class="container-page pb-24">
+  <SectionTitle
+    id="pipeline"
+    index="04"
+    title={t.title}
+    cmd="./pipeline --live"
+  />
+
+  <ol class="flex flex-wrap items-stretch gap-3">
+    {pipeline.map((step, i) => (
+      <>
+        {i > 0 && (
+          <li
+            aria-hidden="true"
+            class="flex flex-[0_0_28px] items-center justify-center font-mono text-[22px] font-bold text-accent"
+          >
+            »
+          </li>
+        )}
+        <li class="flex min-w-0 flex-[1_1_140px] flex-col gap-2.5 rounded-xs border-2 border-line bg-surface p-5 shadow-step">
+          <div class="flex items-center justify-between">
+            <span class="tag">0{i + 1}</span>
+            <PixelIcon name={step.icon} size={44} />
+          </div>
+          <p class="font-display text-[26px] leading-none font-bold uppercase">
+            {step.name}
+          </p>
+          <p class="cmd text-[13px]">{t.steps[step.id]}</p>
+        </li>
+      </>
+    ))}
+  </ol>
+
+  <div class="mt-12 flex flex-wrap items-center gap-6">
+    <p class="max-w-[560px] min-w-0 flex-[1_1_360px] text-xl">{t.text}</p>
+    <button type="button" id="flow-toggle" class="group btn btn-primary" aria-expanded="false" aria-controls="flow">
+      <span class="group-aria-expanded:hidden">{t.cta} ↓</span>
+      <span class="hidden group-aria-expanded:inline">{t.close} ↑</span>
+    </button>
+  </div>
+
+  <!-- Hidden until the button is pressed -->
+  <div id="flow" class="mt-12" hidden>
+    <DeployFlow />
+  </div>
+</section>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("#flow-toggle")!;
+  const flow = document.querySelector<HTMLElement>("#flow")!;
+
+  toggle.addEventListener("click", () => {
+    flow.hidden = !flow.hidden;
+    toggle.setAttribute("aria-expanded", String(!flow.hidden));
+    if (flow.hidden) return;
+    toggle.parentElement!.scrollIntoView();
+    // The 3D scene is only downloaded the first time it is opened
+    import("../scripts/deployFlow");
+  });
+</script>

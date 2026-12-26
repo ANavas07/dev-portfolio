@@ -1,0 +1,17 @@
+---
+// Tech chip. Shows a pixel icon automatically when one exists for that name.
+import PixelIcon from "./PixelIcon.astro";
+import { icons, sharedIcons, type IconName } from "../data/icons";
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+const icon = sharedIcons[label] ?? label;
+---
+
+<li class="inline-flex items-center gap-2 rounded-xs border-2 border-line bg-surface-2 px-2.5 py-1 font-mono text-[13px]">
+  {icon in icons && <PixelIcon name={icon as IconName} />}
+  {label}
+</li>

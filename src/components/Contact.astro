@@ -1,0 +1,71 @@
+---
+import PixelIcon from "./PixelIcon.astro";
+import SectionTitle from "./SectionTitle.astro";
+import Window from "./Window.astro";
+import { site, socials } from "../data/site";
+import { useTranslations } from "../i18n";
+
+const t = useTranslations(Astro.currentLocale).contact;
+---
+
+<section class="container-page pb-24">
+  <SectionTitle id="contact" index="05" title={t.title} cmd="./contact --open" />
+
+  <div class="flex flex-wrap items-start gap-10">
+    <div class="min-w-0 flex-[1_1_360px]">
+      <p class="mb-7 max-w-[460px] text-[26px] leading-[1.35]">{t.lead}</p>
+      <ul class="flex flex-col gap-3.5">
+        {
+          socials.map((social) => (
+            <li>
+              <a
+                href={social.href}
+                rel="me"
+                class="flex min-h-[60px] items-center gap-4 rounded-xs border-2 border-line bg-surface px-4 font-mono text-[15px] hover:border-accent"
+              >
+                <PixelIcon name={social.icon} size={32} />
+                <span class="min-w-[84px] text-muted uppercase">{social.label}</span>
+                <span class="min-w-0 flex-1 break-all">{social.handle}</span>
+                <span class="text-accent" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <Window title={t.window} class="min-w-0 flex-[1.2_1_440px]" bodyClass="p-7">
+      <!-- No backend: submitting opens the visitor's mail app with the message filled in -->
+      <form id="contact-form" data-to={site.email} class="flex flex-col gap-4">
+        <label class="field-label">
+          {t.name}
+          <input name="name" type="text" required autocomplete="name" placeholder={t.namePlaceholder} class="field min-h-12" />
+        </label>
+        <label class="field-label">
+          {t.email}
+          <input name="email" type="email" required autocomplete="email" placeholder={t.emailPlaceholder} class="field min-h-12" />
+        </label>
+        <label class="field-label">
+          {t.message}
+          <textarea name="message" rows="5" required placeholder={t.messagePlaceholder} class="field resize-y py-3"></textarea>
+        </label>
+        <div class="flex flex-wrap items-center gap-4">
+          <button type="submit" class="btn btn-primary">{t.send}</button>
+          <span class="cmd text-[13px]">{t.reply}</span>
+        </div>
+      </form>
+    </Window>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#contact-form")!;
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const { name, email, message } = Object.fromEntries(new FormData(form));
+    const subject = encodeURIComponent(`Portfolio — ${name}`);
+    const body = encodeURIComponent(`${message}\n\n${name} · ${email}`);
+    location.href = `mailto:${form.dataset.to}?subject=${subject}&body=${body}`;
+  });
+</script>

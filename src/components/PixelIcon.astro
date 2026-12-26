@@ -1,0 +1,38 @@
+---
+// Draws one bitmap from data/icons.ts as a crisp SVG.
+// Pass `label` when the icon carries meaning on its own; otherwise it is decorative.
+import { icons, type IconName } from "../data/icons";
+
+interface Props {
+  name: IconName;
+  size?: number;
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 18, label, class: className } = Astro.props;
+
+// Colour of each character used in the bitmaps
+const fills: Record<string, string> = {
+  "1": "fill-accent",
+  "2": "fill-text",
+};
+
+// One <rect> per horizontal run of same-coloured pixels
+const rects = icons[name].flatMap((row, y) =>
+  [...row.matchAll(/([^.])\1*/g)].map((run) => ({ x: run.index, y, width: run[0].length, fill: fills[run[1]] })),
+);
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 16 16"
+  shape-rendering="crispEdges"
+  class:list={["block flex-none", className]}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+>
+  {rects.map((r) => <rect x={r.x} y={r.y} width={r.width} height="1" class={r.fill} />)}
+</svg>

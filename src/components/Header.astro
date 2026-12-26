@@ -1,0 +1,81 @@
+---
+// Site navigation. One menu, two shapes:
+//   computers (lg and up): sidebar fixed on the left
+//   phones and tablets: bar fixed at the top, the hamburger button opens the menu
+import PixelIcon from "./PixelIcon.astro";
+import { langs, localePath, useTranslations } from "../i18n";
+
+const t = useTranslations(Astro.currentLocale);
+---
+
+<header class="sticky top-0 z-20 flex items-center justify-between border-b-2 border-line bg-bg px-6 py-2.5 lg:fixed lg:inset-y-0 lg:left-0 lg:w-52 lg:flex-col lg:items-stretch lg:justify-start lg:gap-6 lg:overflow-y-auto lg:border-r-2 lg:border-b-0 lg:px-4 lg:py-6">
+  <a href="#top" class="inline-flex min-h-11 items-center font-mono font-bold lg:text-[15px]">
+    ariel@portfolio<span class="text-accent">:~$</span>
+  </a>
+
+  <button type="button" popovertarget="menu" class="toggle lg:hidden" aria-label={t.menu}>
+    <PixelIcon name="Menu" />
+  </button>
+
+  <!-- The browser opens and closes a popover by itself: button, Escape or a tap outside -->
+  <div
+    id="menu"
+    popover
+    class="inset-x-0 top-[66px] bottom-auto max-h-[calc(100dvh-66px)] w-full flex-col gap-6 overflow-y-auto border-b-2 border-line bg-bg px-6 py-4 text-text open:flex lg:static lg:flex lg:max-h-none lg:flex-1 lg:overflow-visible lg:border-0 lg:p-0"
+  >
+    <nav aria-label={t.menu} class="flex flex-col gap-1">
+      {
+        Object.entries(t.nav).map(([id, label]) => (
+          <a href={`#${id}`} data-section={id} class="nav-link">
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="grid grid-cols-2 gap-2 lg:mt-auto">
+      {
+        langs.map((lang) => (
+          <a href={localePath(lang)} hreflang={lang} class="toggle uppercase" aria-current={lang === Astro.currentLocale ? "page" : undefined}>
+            {lang}
+          </a>
+        ))
+      }
+      <button type="button" class="toggle" data-set-theme="dark">DARK</button>
+      <button type="button" class="toggle" data-set-theme="light">LIGHT</button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLElement>("#menu")!;
+  const links = [...menu.querySelectorAll<HTMLElement>("[data-section]")];
+
+  // "You are here": mark the link of the section that crosses the middle of the screen
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const section = entries.find((entry) => entry.isIntersecting)?.target;
+      if (!section) return;
+      for (const link of links) {
+        const target = document.getElementById(link.dataset.section!);
+        if (target?.closest("section") === section) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+    },
+    { rootMargin: "-50% 0px" },
+  );
+  document.querySelectorAll("main > section").forEach((section) => observer.observe(section));
+
+  // Close the open menu after choosing a section, or when the window grows into the sidebar layout
+  links.forEach((link) => link.addEventListener("click", () => menu.hidePopover()));
+  matchMedia("(width >= 64rem)").addEventListener("change", () => menu.hidePopover());
+
+  // Theme toggle: switch now and remember the choice (read back in Layout.astro)
+  document.querySelectorAll<HTMLElement>("[data-set-theme]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const theme = button.dataset.setTheme!;
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem("theme", theme);
+    });
+  });
+</script>

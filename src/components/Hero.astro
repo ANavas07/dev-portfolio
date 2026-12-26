@@ -1,0 +1,112 @@
+---
+import Console from "./Console.astro";
+import Window from "./Window.astro";
+import { site } from "../data/site";
+import { useTranslations } from "../i18n";
+
+const t = useTranslations(Astro.currentLocale).hero;
+---
+
+<section
+  id="top"
+  class="container-page flex flex-wrap items-stretch gap-10 pt-[72px] pb-[88px]"
+>
+  <Window
+    title="~/ariel — zsh"
+    class="min-w-0 flex-[1.8_1_600px]"
+    bodyClass="p-6 sm:p-8"
+    scanlines
+  >
+    <p class="cmd mt-[22px] text-[15px]">
+      <span class="text-accent">$</span> <span class="text-text">whoami</span>
+    </p>
+    <h1 class="glitch mt-3.5 font-display text-[clamp(44px,12vw,88px)] leading-[0.95] font-bold uppercase">
+      {site.name}
+      <span class="animate-blink text-accent text-shadow-none motion-reduce:animate-none">
+        _
+      </span>
+    </h1>
+    <p class="mt-3.5 font-mono font-bold tracking-[0.06em] text-accent uppercase">
+      {t.role}
+    </p>
+    <p class="mt-3.5 max-w-[560px] text-[21px] leading-normal">{t.lead}</p>
+
+    <p class="cmd mt-[22px] text-[15px]">
+      <span class="text-accent">$</span>{" "}
+      <span class="text-text">cat profile.txt</span>
+    </p>
+    <dl class="mt-3 flex flex-col gap-1.5 font-mono text-sm">
+      {Object.entries(t.profile).map(([key, value]) => (
+        <div class="flex flex-wrap gap-x-4 gap-y-1">
+          <dt class="min-w-[92px] text-muted">{key}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <p class="cmd mt-[22px] text-[15px]">
+      <span class="text-accent">$</span>{" "}
+      <span class="text-text">./explore --now</span>
+    </p>
+    <div class="mt-4 flex flex-wrap gap-5">
+      <a href="#projects" class="btn btn-primary">
+        {t.viewProjects} →
+      </a>
+      <a href={t.cvUrl} target="_blank" rel="noopener" class="btn btn-secondary">
+        {t.downloadCv}
+      </a>
+    </div>
+
+    <p class="cmd mt-[26px] text-sm">
+      <span class="animate-blink text-accent motion-reduce:animate-none">
+        ●
+      </span>{" "}
+      {t.status}
+    </p>
+  </Window>
+
+  <!-- 3D model typing (scripts/heroModel.ts). The still image shows until it loads, or if 3D is unavailable. -->
+  <Window
+    title="ariel.glb"
+    class="flex min-w-0 flex-[1_1_300px] flex-col"
+    bodyClass="flex flex-1 flex-col gap-4 p-4"
+  >
+    <div
+      id="model"
+      class="group relative mx-auto aspect-square w-full max-w-[480px] border-2 border-line bg-surface-2"
+    >
+      <img
+        src="/ariel.webp"
+        width="720"
+        height="720"
+        alt={t.modelAlt}
+        class="size-full group-data-ready:opacity-0"
+      />
+      <canvas
+        aria-hidden="true"
+        class="absolute inset-0 size-full cursor-grab active:cursor-grabbing"
+      ></canvas>
+      <span class="cmd pointer-events-none absolute right-2 bottom-1 text-xs">
+        {t.modelHint}
+      </span>
+    </div>
+    <Console />
+  </Window>
+</section>
+
+<script>
+  const model = document.querySelector<HTMLElement>("#model")!;
+
+  // three.js is only downloaded when the model is about to be seen, so it never delays the page
+  new IntersectionObserver(async ([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    try {
+      const { showModel } = await import("../scripts/heroModel");
+      await showModel(model.querySelector("canvas")!);
+      model.dataset.ready = "";
+    } catch (error) {
+      console.warn("3D model unavailable, keeping the still image", error);
+    }
+  }).observe(model);
+</script>

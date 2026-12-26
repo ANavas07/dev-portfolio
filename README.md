@@ -1,47 +1,63 @@
-# 🧑‍💻 Ariel Navas – Developer Portfolio
+# Portafolio — Ariel Navas
 
-Welcome to my personal developer portfolio!  
-This site was built using **Next.js**, styled with **Tailwind CSS**, and designed with **Aceternity UI**, a component library focused on elegant and accessible interfaces.
+Portafolio "Terminal × Pixel" hecho con **Astro 7** y **Tailwind CSS 4.3**.
+Las páginas se generan como HTML estático (sin JavaScript de framework), en inglés (`/`) y español (`/es/`).
+Solo `/api/ask`, la IA de la consola, se ejecuta en el servidor (una función de Vercel).
 
-It showcases my skills, projects, and the technologies I work with. More than just a resume, it's a live reflection of my growth as a software engineer.
+## Comandos
 
----
+| Comando           | Qué hace                                      |
+| :---------------- | :-------------------------------------------- |
+| `npm run dev`     | Servidor local en `localhost:4321`            |
+| `npm run build`   | Genera el sitio como lo hace Vercel           |
+| `npx astro check` | Revisa tipos en todo el proyecto              |
 
-## 🔗 Live Demo
+## Dónde está cada cosa
 
-👉 [Visit the Portfolio](https://www.dev-arielnavas.me/)  
+```text
+vercel.json             Le dice a Vercel que el proyecto es Astro
+astro.config.mjs        Dominio, idiomas, fuentes, sitemap y Tailwind
+src/
+├── pages/              Una ruta por idioma: index.astro (en) y es/index.astro
+│   └── api/ask.ts      La IA del comando /ask: modelo, instrucciones y límites de uso
+├── layouts/Layout.astro  <head>: SEO, fuentes y tema guardado
+├── components/
+│   ├── Home.astro      La página completa, sección por sección
+│   ├── Header, Hero, Marquee, About, Experience, Projects, Pipeline, Contact, Footer
+│   ├── Console.astro   Terminal Linux interactiva debajo del modelo 3D
+│   ├── DeployFlow.astro  Flujo 3D, oculto hasta pulsar el botón de Pipeline
+│   └── Window, SectionTitle, Chip, PixelIcon   Piezas reutilizables
+├── scripts/            console.ts (comandos) y escenas three.js: heroModel.ts (hero) y deployFlow.ts (flujo 3D del pipeline)
+├── assets/projects/    Capturas de los proyectos; Astro las optimiza al compilar
+├── data/
+│   ├── site.ts         Lo que no se traduce: enlaces, stack, proyectos
+│   ├── profile.ts      Archivos de la consola; también son lo que sabe la IA
+│   ├── ariel.md        Información extra sobre ti, solo para la IA
+│   └── icons.ts        Íconos pixel 16×16 como texto
+├── i18n/               Textos: en.ts y es.ts (misma forma)
+└── styles/global.css   Tokens del diseño (colores, sombras) y clases compartidas
+```
 
----
+## Tareas habituales
 
-## 🚀 Tech Stack
+- **Cambiar un texto:** edita `src/i18n/en.ts` y `src/i18n/es.ts`.
+- **Agregar un proyecto:** pon su captura (PNG, proporción 2:1) en `src/assets/projects/`, añádelo al inicio de `projects` en `src/data/site.ts` (se ven los 4 primeros; el resto, con "ver más") y su descripción en ambos archivos de `i18n`.
+- **Enseñarle algo a la IA:** escríbelo en `src/data/ariel.md`. Lo que ya está en el sitio lo sabe sola.
+- **Agregar un comando a la consola:** añádelo en `commands` de `src/scripts/console.ts` y en `console.help` de ambos archivos de `i18n`.
+- **Cambiar un color:** edita los tokens en `src/styles/global.css` (bloque `@theme` para oscuro, `[data-theme="light"]` para claro).
+- **Actualizar el modelo 3D del hero:** `blender -b blender/belnder_ariel.blend -P scripts/export-model.py` regenera `public/ariel.glb` y `public/ariel.webp`.
+- **Agregar un ícono:** dibuja la cuadrícula 16×16 en `src/data/icons.ts`. Si su nombre coincide con una tecnología, el chip lo muestra solo. Para reutilizar uno existente, añádelo en `sharedIcons`.
 
-| Technology     | Role                            |
-|----------------|---------------------------------|
-| **Next.js**    | React framework for SSR & SEO   |
-| **Tailwind CSS** | Utility-first CSS styling     |
-| **Aceternity UI** | UI component library          |
-| **Vercel**     | Deployment & CI/CD              |
-| **TypeScript** | (Optional) static typing        |
+## IA de la consola (`/ask`)
 
----
+1. Copia `.env.example` como `.env` y pon tu `ANTHROPIC_API_KEY`.
+2. En Vercel, agrega la misma variable en *Settings → Environment Variables*.
 
-## 📸 Features
+Límites por defecto: 10 preguntas por minuto por visitante y 300 al día en total. Se cambian, igual que el modelo, al inicio de `src/pages/api/ask.ts`.
+Son aproximados: Vercel puede usar varias instancias y cada una cuenta por su lado.
+Por eso, pon además un tope de gasto en la consola de Anthropic.
 
-- 🔍 About me section with personal introduction  
-- 🛠️ Projects gallery with links to GitHub repos  
-- 📫 Contact form or email link  
-- 🧰 Skills & tech stack with dynamic icons  
-- 📱 Fully responsive layout  
-- 🌙 Light/Dark mode (if enabled in Aceternity UI)  
+## Pendientes antes de publicar
 
----
-
-## 📦 Installation
-
-To run the project locally:
-
-```bash
-git clone https://github.com/ANavas07/your-portfolio-repo.git
-cd your-portfolio-repo
-npm install
-npm run dev
+- `brandUrl` en `src/data/site.ts`. El CV de cada idioma es `cvUrl` en `src/i18n/`.
+- Textos entre `[CORCHETES]` en `src/i18n/`.
