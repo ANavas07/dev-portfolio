@@ -1,28 +1,25 @@
 // @ts-check
 import { defineConfig, envField, fontProviders } from "astro/config";
-import node from "@astrojs/node";
 import sitemap from "@astrojs/sitemap";
+import vercel from "@astrojs/vercel";
 import tailwindcss from "@tailwindcss/vite";
 
 const google = fontProviders.google();
 
-// TODO: replace with the real domain. It feeds canonical URLs, hreflang,
-// Open Graph, robots.txt and the sitemap.
-const site = "https://example.com";
+// Feeds canonical URLs, hreflang, Open Graph, robots.txt and the sitemap.
+const site = "https://www.dev-arielnavas.me";
 
 // https://astro.build/config
 export default defineConfig({
   site,
 
   // Every page is static HTML; only /api/ask (the console's AI) runs on the server.
-  adapter: node({ mode: "standalone", bodySizeLimit: 64 * 1024 }),
+  adapter: vercel(),
   env: {
     schema: {
       ANTHROPIC_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
     },
   },
-  // Behind a reverse proxy, lets /api/ask see each visitor's own IP for its limits
-  security: { allowedDomains: [{ hostname: new URL(site).hostname }] },
 
   // English at "/", Spanish at "/es/"
   i18n: {

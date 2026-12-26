@@ -2,21 +2,20 @@
 
 Portafolio "Terminal × Pixel" hecho con **Astro 7** y **Tailwind CSS 4.3**.
 Las páginas se generan como HTML estático (sin JavaScript de framework), en inglés (`/`) y español (`/es/`).
-Solo `/api/ask`, la IA de la consola, se ejecuta en el servidor (Node).
+Solo `/api/ask`, la IA de la consola, se ejecuta en el servidor (una función de Vercel).
 
 ## Comandos
 
 | Comando           | Qué hace                                      |
 | :---------------- | :-------------------------------------------- |
 | `npm run dev`     | Servidor local en `localhost:4321`            |
-| `npm run build`   | Genera el sitio en `dist/`                    |
-| `npm run preview` | Sirve `dist/` para revisar antes de desplegar |
-| `npm start`       | Servidor de producción (después de `build`)   |
+| `npm run build`   | Genera el sitio como lo hace Vercel           |
 | `npx astro check` | Revisa tipos en todo el proyecto              |
 
 ## Dónde está cada cosa
 
 ```text
+vercel.json             Le dice a Vercel que el proyecto es Astro
 astro.config.mjs        Dominio, idiomas, fuentes, sitemap y Tailwind
 src/
 ├── pages/              Una ruta por idioma: index.astro (en) y es/index.astro
@@ -52,13 +51,13 @@ src/
 ## IA de la consola (`/ask`)
 
 1. Copia `.env.example` como `.env` y pon tu `ANTHROPIC_API_KEY`.
-2. En el servidor, pasa la misma variable al contenedor junto con `HOST=0.0.0.0` y `PORT`.
+2. En Vercel, agrega la misma variable en *Settings → Environment Variables*.
 
 Límites por defecto: 10 preguntas por minuto por visitante y 300 al día en total. Se cambian, igual que el modelo, al inicio de `src/pages/api/ask.ts`.
-Pon además un tope de gasto en la consola de Anthropic.
+Son aproximados: Vercel puede usar varias instancias y cada una cuenta por su lado.
+Por eso, pon además un tope de gasto en la consola de Anthropic.
 
 ## Pendientes antes de publicar
 
-- `site` en `astro.config.mjs`: poner el dominio real (también lo usan los límites de `/ask` detrás de un proxy).
 - `brandUrl` en `src/data/site.ts`. El CV de cada idioma es `cvUrl` en `src/i18n/`.
 - Textos entre `[CORCHETES]` en `src/i18n/`.
