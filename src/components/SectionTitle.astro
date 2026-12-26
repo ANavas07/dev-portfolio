@@ -1,0 +1,17 @@
+---
+// Section heading: [01] TITLE $ command. The id is the anchor used by the nav.
+interface Props {
+  id: string;
+  index: string;
+  title: string;
+  cmd: string;
+}
+
+const { id, index, title, cmd } = Astro.props;
+---
+
+<div id={id} class="mb-11 flex flex-wrap items-baseline gap-x-5 gap-y-2 pt-6">
+  <span class="tag text-lg">[{index}]</span>
+  <h2 class="font-display text-[clamp(40px,10vw,64px)] leading-none font-bold uppercase">{title}</h2>
+  <span class="cmd text-sm">$ {cmd}</span>
+</div>

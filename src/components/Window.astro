@@ -1,0 +1,26 @@
+---
+// Terminal window: title bar with three squares, 2px border, hard shadow.
+interface Props {
+  title: string;
+  class?: string;
+  bodyClass?: string;
+  scanlines?: boolean;
+}
+
+const { title, class: className, bodyClass = "p-6", scanlines = false } = Astro.props;
+---
+
+<div class:list={["card", className]}>
+  <div class="flex items-center gap-2 border-b-2 border-line bg-surface-2 px-4 py-2.5 font-mono text-[13px] tracking-[0.04em] text-muted uppercase">
+    <span class="size-2.5 bg-hot"></span>
+    <span class="size-2.5 bg-amber"></span>
+    <span class="size-2.5 bg-accent"></span>
+    <span class="ml-2">{title}</span>
+    {/* Optional buttons on the right of the title bar */}
+    {Astro.slots.has("tools") && <div class="ml-auto flex flex-wrap gap-2 normal-case"><slot name="tools" /></div>}
+  </div>
+  <div class:list={["relative", bodyClass]}>
+    <slot />
+    {scanlines && <div class="scanlines"></div>}
+  </div>
+</div>

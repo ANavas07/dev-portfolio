@@ -1,0 +1,63 @@
+---
+// Linux terminal under the 3D model: commands about Ariel, plus /ask to talk to the AI.
+// Behaviour lives in scripts/console.ts. It fills the free height of its parent.
+import { profileFiles } from "../data/profile";
+import { site } from "../data/site";
+import { useTranslations } from "../i18n";
+
+const t = useTranslations(Astro.currentLocale).console;
+const suggestions = ["/ask", "help", "ls", "neofetch"];
+---
+
+<div class="terminal relative min-h-[380px] flex-1 border-2 border-line bg-bg font-mono text-[13px] leading-[1.4] text-text focus-within:border-accent md:min-h-[320px]">
+  <div
+    id="console"
+    data-files={JSON.stringify(profileFiles(Astro.currentLocale))}
+    data-text={JSON.stringify(t)}
+    data-github={site.github}
+    class="absolute inset-0 flex flex-col"
+  >
+    <div aria-hidden="true" class="relative bg-line py-1 text-center text-xs">
+      guest@ariel: ~
+      <span class="absolute right-2.5 text-muted">– □ ×</span>
+    </div>
+
+    <!-- Output and prompt scroll together, like in a real terminal -->
+    <div data-screen class="min-h-0 flex-1 cursor-text overflow-y-auto overscroll-contain p-2.5 [scrollbar-color:var(--color-line)_transparent] [scrollbar-width:thin]">
+      <div data-output role="log" aria-label={t.label} class="wrap-anywhere whitespace-pre-wrap"></div>
+      <form class="group flex items-center gap-[1ch]">
+        <label for="console-input" data-prompt class="font-bold whitespace-nowrap text-accent">guest@ariel<span class="text-text">:</span><span class="text-amber">~</span><span class="text-text">$</span></label>
+        <!-- Blinking block while nobody is typing; the input shows its own cursor after that -->
+        <span aria-hidden="true" class="h-4 w-[1ch] shrink-0 animate-blink bg-accent group-focus-within:hidden group-has-[input:not(:placeholder-shown)]:hidden motion-reduce:animate-none"></span>
+        <input
+          id="console-input"
+          aria-label={t.label}
+          placeholder={t.placeholder}
+          maxlength="500"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="send"
+          class="min-w-0 flex-1 bg-transparent text-base caret-accent outline-none [caret-shape:block] md:text-[13px]"
+        />
+      </form>
+    </div>
+
+    <!-- Status bar, tmux style: shortcuts and clock -->
+    <div class="flex items-center gap-x-[2ch] bg-accent px-2.5 font-bold text-on-accent">
+      {
+        suggestions.map((command) => (
+          <button type="button" data-run={command} class="min-h-8 cursor-pointer underline-offset-4 outline-on-accent hover:underline">
+            {command}
+          </button>
+        ))
+      }
+      <time data-clock class="ml-auto"></time>
+    </div>
+    <div class="scanlines"></div>
+  </div>
+</div>
+
+<script>
+  import "../scripts/console";
+</script>

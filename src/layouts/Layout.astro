@@ -1,0 +1,73 @@
+---
+// Page shell: <head> with everything search engines need, then the page content.
+import { Font } from "astro:assets";
+import "../styles/global.css";
+import { site, socials } from "../data/site";
+import { langs, localePath, useTranslations } from "../i18n";
+
+const lang = Astro.currentLocale;
+const { meta, hero } = useTranslations(lang);
+const { title, description } = meta;
+
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(localePath(lang));
+
+// Structured data: tells search engines who this site is about.
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  url: absolute("/"),
+  jobTitle: hero.profile.role,
+  description,
+  worksFor: { "@type": "Organization", name: hero.profile.works_at },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Universidad Técnica de Ambato" },
+  address: { "@type": "PostalAddress", addressLocality: "Ambato", addressCountry: "EC" },
+  sameAs: socials.filter((s) => s.href.startsWith("https")).map((s) => s.href),
+};
+---
+
+<!doctype html>
+<html lang={lang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- One URL per language, so each market gets the right version -->
+    {langs.map((code) => <link rel="alternate" hreflang={code} href={absolute(localePath(code))} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute("/")} />
+
+    <!-- Link previews (WhatsApp, LinkedIn, X…) -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === "es" ? "es_EC" : "en_US"} />
+    <meta name="twitter:card" content="summary" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+
+    <Font cssVariable="--font-pixelify" preload />
+    <Font cssVariable="--font-jetbrains" />
+    <Font cssVariable="--font-plex" />
+
+    <!-- Runs before first paint so the saved theme never flashes.
+         First visit follows the system preference. -->
+    <script is:inline>
+      document.documentElement.dataset.theme =
+        localStorage.getItem("theme") ??
+        (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    </script>
+  </head>
+  <!-- The left padding is the width of the sidebar (Header.astro) -->
+  <body class="lg:pl-52">
+    <slot />
+  </body>
+</html>

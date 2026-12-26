@@ -1,0 +1,74 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import Chip from "./Chip.astro";
+import SectionTitle from "./SectionTitle.astro";
+import { projects, site } from "../data/site";
+import { useTranslations } from "../i18n";
+
+const t = useTranslations(Astro.currentLocale).projects;
+const visible = 4; // the rest stay hidden until "see more" is pressed
+
+// Every image in the folder, so each project can pick its own by file name
+const images = import.meta.glob<{ default: ImageMetadata }>("../assets/projects/*.png", { eager: true });
+---
+
+<section class="container-page pb-24">
+  <SectionTitle id="projects" index="03" title={t.title} cmd="ls featured/" />
+
+  <div id="project-list" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,440px),1fr))] gap-10">
+    {
+      projects.map((project, i) => (
+        <article class="card" hidden={i >= visible}>
+          <Image
+            src={images[`../assets/projects/${project.screenshot}`].default}
+            alt={`${t.screenshot} ${project.name}`}
+            widths={[480, 960, 1440]}
+            sizes="(min-width: 1240px) 530px, 100vw"
+            class="aspect-2/1 w-full border-b-2 border-line object-cover object-top"
+          />
+          <div class="flex flex-col gap-3 p-6">
+            <p class="tag">PROJECT_0{i + 1}</p>
+            <h3 class="font-display text-[32px] leading-[1.05] font-bold uppercase">{project.name}</h3>
+            <p>{t.descriptions[project.id]}</p>
+            <ul class="flex flex-wrap gap-2">
+              {project.tech.map((tech) => <Chip label={tech} />)}
+            </ul>
+            <p class="mt-1 flex min-h-11 items-center font-mono text-sm">
+              {"href" in project ? (
+                <a href={project.href} target="_blank" rel="noopener" class="font-bold text-accent uppercase underline hover:no-underline">
+                  {t.links[project.link]} →
+                </a>
+              ) : (
+                <span class="text-muted">{t.private}</span>
+              )}
+            </p>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <div class="mt-10 flex flex-wrap gap-5">
+    {projects.length > visible && (
+      <button type="button" id="projects-toggle" class="group btn btn-primary" aria-expanded="false" aria-controls="project-list">
+        <span class="group-aria-expanded:hidden">{t.showAll} ({projects.length}) ↓</span>
+        <span class="hidden group-aria-expanded:inline">{t.showLess} ↑</span>
+      </button>
+    )}
+    <a href={site.github} target="_blank" rel="noopener" class="btn btn-secondary">{t.more} →</a>
+  </div>
+</section>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("#projects-toggle");
+  const extra = [...document.querySelectorAll<HTMLElement>("#project-list > [hidden]")];
+
+  toggle?.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") === "false";
+    toggle.setAttribute("aria-expanded", String(open));
+    extra.forEach((card) => (card.hidden = !open));
+    // Keep in view what changed: the first new card, or the button after closing
+    (open ? extra[0] : toggle).scrollIntoView({ block: "nearest" });
+  });
+</script>

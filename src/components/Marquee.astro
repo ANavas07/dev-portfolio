@@ -1,0 +1,16 @@
+---
+// Scrolling tech strip between two hazard stripes.
+// The list is printed twice so the loop has no visible seam.
+import { marquee } from "../data/site";
+
+const line = marquee.map((tech) => `${tech}  //  `).join("");
+---
+
+<div class="hazard h-3.5"></div>
+<div class="overflow-hidden bg-accent py-3.5 font-mono text-[15px] font-bold tracking-[0.12em] whitespace-pre text-on-accent uppercase">
+  <div class="flex w-max motion-safe:animate-marquee">
+    <span>{line}</span>
+    <span aria-hidden="true">{line}</span>
+  </div>
+</div>
+<div class="hazard h-3.5"></div>

@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+/* ── Design tokens (dark is the default theme) ─────────────────────────── */
+@theme {
+  --color-*: initial;
+  --color-bg: #0e1411;
+  --color-surface: #151d18;
+  --color-surface-2: #1b261f;
+  --color-line: #2a3a30;
+  --color-text: #dce8e0;
+  --color-muted: #93a89a;
+  --color-accent: #5bf29b;
+  --color-on-accent: #07130c;
+  --color-hot: #ff4d6d;
+  --color-amber: #ffb454;
+
+  /* Hard offset shadows, never blurred */
+  --shadow-card: 8px 8px 0 var(--color-line);
+  --shadow-step: 6px 6px 0 var(--color-line);
+  --shadow-hot: 6px 6px 0 var(--color-hot);
+
+  --animate-blink: blink 1s steps(1) infinite;
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* Fonts are loaded by Astro (see astro.config.mjs) */
+@theme inline {
+  --font-display: var(--font-pixelify);
+  --font-mono: var(--font-jetbrains);
+  --font-sans: var(--font-plex);
+}
+
+:root {
+  color-scheme: dark;
+  --scanline: rgb(91 242 155 / 0.06);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --scanline: rgb(0 0 0 / 0.04);
+  --color-bg: #f3f5f0;
+  --color-surface: #ffffff;
+  --color-surface-2: #e8ece5;
+  --color-line: #c5cec6;
+  --color-text: #121813;
+  --color-muted: #4b5a50;
+  --color-accent: #0b7a43;
+  --color-on-accent: #ffffff;
+  --color-hot: #c2002f;
+  --color-amber: #8a5200;
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    /* The padding keeps section titles clear of the top bar on phones */
+    @apply scroll-pt-16 motion-safe:scroll-smooth lg:scroll-pt-0;
+  }
+  body {
+    @apply bg-bg font-sans text-[17px] leading-[1.6] text-text;
+  }
+  a {
+    @apply decoration-accent underline-offset-4;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-3 outline-accent;
+  }
+  ::selection {
+    @apply bg-accent text-on-accent;
+  }
+}
+
+/* ── Reusable pieces ───────────────────────────────────────────────────── */
+@layer components {
+  /* Page column: 1200px max, 48px side margin, 24px on phones */
+  .container-page {
+    @apply mx-auto max-w-[1200px] px-6 md:px-12;
+  }
+
+  /* Bordered box with a hard shadow: windows, cards */
+  .card {
+    @apply rounded-xs border-2 border-line bg-surface shadow-card;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[52px] cursor-pointer items-center rounded-xs border-2 px-6 font-mono text-[15px] tracking-[0.04em] uppercase;
+  }
+  .btn-primary {
+    @apply border-accent bg-accent font-bold text-on-accent shadow-hot;
+  }
+  .btn-secondary {
+    @apply border-muted font-medium text-text hover:border-accent;
+  }
+
+  /* Menu links. The current section gets a bar, a background and bold text */
+  .nav-link {
+    @apply flex min-h-11 items-center border-l-4 border-line px-3 font-mono text-[13px] tracking-[0.04em] uppercase hover:text-accent;
+  }
+  .nav-link[aria-current] {
+    @apply border-accent bg-surface-2 font-bold text-accent;
+  }
+
+  /* Small square buttons in the header: language and theme */
+  .toggle {
+    @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xs border-2 border-line px-3 font-mono text-[13px] text-text;
+  }
+  .toggle:hover {
+    @apply border-accent;
+  }
+  .toggle[aria-current],
+  .toggle[aria-pressed="true"],
+  :root[data-theme="dark"] .toggle[data-set-theme="dark"],
+  :root[data-theme="light"] .toggle[data-set-theme="light"] {
+    @apply border-accent bg-accent text-on-accent;
+  }
+
+  /* Terminal prompt line: "$ whoami" */
+  .cmd {
+    @apply font-mono text-muted;
+  }
+
+  /* Small hot label: [01], PROJECT_01, frontend/ */
+  .tag {
+    @apply font-mono text-[13px] font-bold text-hot;
+  }
+
+  /* Static glitch edge on the hero name: hot on one side, accent on the other */
+  .glitch {
+    /* 4px at the full 88px size, and it shrinks with the text on phones */
+    text-shadow:
+      0.045em 0 0 var(--color-hot),
+      -0.045em 0 0 var(--color-accent);
+  }
+
+  /* Contact form */
+  .field-label {
+    @apply flex flex-col gap-1.5 font-mono text-[13px] text-muted uppercase;
+  }
+  .field {
+    @apply rounded-xs border-2 border-muted bg-bg px-3.5 font-mono text-[15px] text-text normal-case;
+  }
+
+  /* The console stays dark in both themes, like a real terminal */
+  .terminal {
+    color-scheme: dark;
+    --scanline: rgb(91 242 155 / 0.06);
+    --color-bg: #080c0a;
+    --color-line: #2a3a30;
+    --color-text: #dce8e0;
+    --color-muted: #93a89a;
+    --color-accent: #5bf29b;
+    --color-on-accent: #07130c;
+    --color-hot: #ff4d6d;
+    --color-amber: #ffb454;
+  }
+
+  /* 135° hazard stripe divider */
+  .hazard {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--color-amber) 0 14px,
+      var(--color-bg) 14px 28px
+    );
+  }
+
+  /* 1px line every 4px, laid over a window */
+  .scanlines {
+    @apply pointer-events-none absolute inset-0;
+    background: repeating-linear-gradient(
+      0deg,
+      var(--scanline) 0 1px,
+      transparent 1px 4px
+    );
+  }
+}

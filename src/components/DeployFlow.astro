@@ -1,0 +1,67 @@
+---
+// Interactive 3D view of the deploy flow, opened from the Pipeline section.
+// Everything here is plain HTML; scripts/deployFlow.ts draws the 3D scene on top.
+import Chip from "./Chip.astro";
+import Window from "./Window.astro";
+import { dataNode, pipeline } from "../data/site";
+import { useTranslations } from "../i18n";
+
+const t = useTranslations(Astro.currentLocale).pipeline;
+const nodes = [...pipeline, dataNode];
+---
+
+<Window title="deploy-flow.three" bodyClass="p-0" scanlines>
+  <Fragment slot="tools">
+    <button type="button" id="flow-play" class="toggle uppercase" data-on={t.flow.on} data-off={t.flow.off}>{t.flow.on}</button>
+    <button type="button" id="flow-reset" class="toggle uppercase">{t.flow.reset}</button>
+  </Fragment>
+
+  <div id="flow-stage" tabindex="0" aria-label={t.flow.stageLabel} class="relative h-[clamp(380px,64vh,660px)] -outline-offset-4">
+    <canvas aria-hidden="true" class="absolute inset-0 block size-full cursor-grab touch-pan-y active:cursor-grabbing"></canvas>
+    <div data-tip hidden class="pointer-events-none absolute z-10 max-w-[260px] border-2 border-accent bg-bg px-3 py-2 font-mono text-[13px] leading-[1.4]"></div>
+    <p data-fallback hidden class="cmd absolute inset-0 flex items-center justify-center p-6 text-center">{t.flow.fallback}</p>
+
+    <div class="absolute bottom-3 left-3.5 flex flex-wrap gap-x-4.5 gap-y-1.5 border-2 border-line bg-surface px-2.5 py-1.5 font-mono text-[13px]">
+      <span><i class="mr-1.5 inline-block size-2.5 bg-accent"></i>deploy</span>
+      <span><i class="mr-1.5 inline-block size-2.5 bg-hot"></i>request</span>
+    </div>
+    <p class="cmd absolute right-3.5 bottom-3 border-2 border-line bg-surface px-2.5 py-1.5 text-[13px]">{t.flow.hint}</p>
+  </div>
+</Window>
+
+<div class="mt-10 flex flex-wrap items-stretch gap-8">
+  <!-- One panel per stage; the script shows the selected one -->
+  <div class="card min-w-0 flex-[1.4_1_420px] p-7" aria-live="polite">
+    {
+      nodes.map((node, i) => (
+        <article data-panel hidden={i > 0}>
+          <p class="font-mono text-[13px] text-accent">stage_0{i + 1} / 0{nodes.length}</p>
+          <h3 class="mt-1.5 mb-1 font-display text-[44px] leading-[1.05] font-bold uppercase">{node.name}</h3>
+          <p class="tag text-[15px]">{t.steps[node.id]}</p>
+          <p class="my-3.5 max-w-[560px]">{t.details[node.id]}</p>
+          <ul class="flex flex-wrap gap-2">
+            {node.stack.map((tech) => <Chip label={tech} />)}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+
+  <ol class="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
+    {
+      nodes.map((node, i) => (
+        <li>
+          <button
+            type="button"
+            data-stage={`${node.name} — ${t.steps[node.id]}`}
+            class="flex min-h-14 w-full cursor-pointer items-center gap-3.5 rounded-xs border-2 border-line bg-surface px-4 text-left font-mono text-[15px] hover:border-accent aria-pressed:border-hot aria-pressed:shadow-[4px_4px_0_var(--color-hot)]"
+          >
+            <span class="min-w-7 font-bold text-accent">0{i + 1}</span>
+            <span class="flex-1">{node.name}</span>
+            <span class="text-[13px] text-muted">{t.steps[node.id]}</span>
+          </button>
+        </li>
+      ))
+    }
+  </ol>
+</div>
